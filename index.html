@@ -313,20 +313,14 @@
     }
     
     function searchWeather() {
-        const city = cityInput.value.trim();
-        
-        if (!city) {
-            showMessage('Please enter a city name.');
-            return;
-        }
-        
-        if (!API_KEY) {
-            displayDemoWeather();
-            return;
-        }
-        
-        fetchWeatherData(city);
+    const city = cityInput.value.trim();
+    
+    if (!city) {
+        showMessage('Please enter a city name.');
+        return;
     }
+    fetchWeatherData(city);
+}
     
     
     searchBtn.addEventListener('click', searchWeather);
@@ -336,12 +330,12 @@
     
     
     window.addEventListener('load', () => {
-        cityInput.focus();
-        if (!API_KEY) {
-            showMessage('Demo Mode: Showing sample weather for Kolkata.');
-            setTimeout(displayDemoWeather, 1000);
-        }
-    });
+    cityInput.focus();
+    if (!API_KEY) { 
+        showMessage('Demo Mode: Showing sample weather for Kolkata.');
+        setTimeout(displayDemoWeather, 1000);
+    }
+});
 </script>
 
 </body>
