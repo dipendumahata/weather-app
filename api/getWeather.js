@@ -1,28 +1,40 @@
 export default async function handler(request, response) {
-  // 1. Get the city name from the front-end request
-  // (e.g., /api/getWeather?city=Kolkata)
+  // --- DEBUGGING CODE START ---
+  const API_KEY = process.env.OPENWEATHER_API_KEY;
+
+  // This log will appear in your Vercel Functions log.
+  console.log("Serverless Function is using API Key:", API_KEY);
+
+  // If the key is missing or undefined, send a clear error back to the browser.
+  if (!API_KEY) {
+    console.error("CRITICAL ERROR: The OPENWEATHER_API_KEY environment variable is missing!");
+    return response.status(500).json({ 
+      message: "Server Configuration Error: The API Key is not set on the server." 
+    });
+  }
+  // --- DEBUGGING CODE END ---
+
   const { city } = request.query;
-
-  // 2. Get your SECRET API key from Vercel's Environment Variables
-  const API_KEY = process.env.VITE_OPENWEATHER_API_KEY; // 'process.env' server-e kaj kore
-
   const API_URL = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
 
   try {
-    // 3. Call the real OpenWeather API from the server
     const apiResponse = await fetch(API_URL);
     
+    // Check if the API key was rejected by OpenWeatherMap
+    if (apiResponse.status === 401) {
+        console.error("OpenWeatherMap rejected the API key.");
+        return response.status(401).json({ message: "The API key provided was rejected by the weather service." });
+    }
+
     if (!apiResponse.ok) {
-      // Pass the error from OpenWeather back to your front-end
-      return response.status(apiResponse.status).json({ message: 'City not found or API error' });
+      return response.status(apiResponse.status).json({ message: "Error fetching weather from the service." });
     }
 
     const data = await apiResponse.json();
-    
-    // 4. Send the weather data (and ONLY the data) back to your front-end
     response.status(200).json(data);
 
   } catch (error) {
-    response.status(500).json({ message: 'Server error' });
+    console.error("Catch block error:", error);
+    response.status(500).json({ message: "An unexpected error occurred on the server." });
   }
 }
